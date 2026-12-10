@@ -339,8 +339,13 @@ export default function App() {
   const [sat, setSat] = useState(80);
   const [light, setLight] = useState(55);
   const [hexInput, setHexInput] = useState("");
+  const [hexError, setHexError]= useState("");
   const [palette, setPalette] = useState<string[]>(() => loadList(PALETTE_KEY));
   const [recent, setRecent] = useState<string[]>(() => loadList(RECENT_KEY));
+
+  const removeRecentColor = (color: string) => {
+  setRecent((prev) => prev.filter((c) => c !== color));
+};
   const [copied, setCopied] = useState<string | null>(null);
 
   const [r, g, b] = hslToRgb(hue, sat, light);
@@ -399,7 +404,12 @@ export default function App() {
     if (!v.startsWith("#")) v = "#" + v;
     setHexInput(v);
     if (isValidHex(v)) {
+      setHexError("");
       setFromHex(v);
+    }else if(v.length==7){
+      setHexError("Please enter the valid 6-digit HEX code.");
+    }else{
+      setHexError("Please enter the valid 6-digit HEX code.")
     }
   };
 
@@ -475,7 +485,8 @@ export default function App() {
         />
 
         {/* Hex input */}
-        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+        <div style={{ display: "flex", gap: 8, alignItems: "center",
+           width:"100%", boxSizing:"border-box" }}>
           <input
             type="text"
             value={hexInput}
@@ -485,13 +496,18 @@ export default function App() {
             placeholder="#000000"
             style={{
               flex: 1,
+              minWidth: 0,
+              
               padding: "0.5rem 0.75rem",
               fontSize: "0.95rem",
               fontFamily: "Manrope, system-ui, sans-serif",
               fontWeight: 600,
               background: "var(--color-panel)",
               color: "var(--color-ink)",
-              border: "1px solid var(--color-line)",
+              border: hexError ? "1px solid #dc2626" 
+               : isValidHex(hexInput)
+               ? "1px solid #16a34a"
+               : "1px solid var(--color-border)",
               borderRadius: "var(--radius-btn)",
               outline: "none",
             }}
@@ -500,6 +516,7 @@ export default function App() {
             onClick={handleSaveToPalette}
             disabled={palette.includes(hex)}
             style={{
+              flexShrink: 0,
               background: palette.includes(hex)
                 ? "var(--color-line)"
                 : "var(--color-accent)",
@@ -510,13 +527,28 @@ export default function App() {
               fontSize: "0.875rem",
               fontWeight: 600,
               cursor: palette.includes(hex) ? "default" : "pointer",
-              whiteSpace: "nowrap",
+               whiteSpace: "nowrap",
               fontFamily: "Manrope, system-ui, sans-serif",
             }}
           >
             {palette.includes(hex) ? "Saved" : "Save"}
           </button>
+         
         </div>
+
+
+         {hexError && (
+          <p
+            style={{
+              color: "#e11d48",
+              fontSize: "0.8rem",
+              margin: "-16px 0 0",
+            }}
+          >
+            {hexError}
+          </p>
+        )}
+
 
         {/* Color values */}
         <div
@@ -530,6 +562,7 @@ export default function App() {
             gap: 6,
           }}
         >
+         
           {(
             [
               ["HEX", hexUp],
@@ -564,10 +597,12 @@ export default function App() {
                     textAlign: "left",
                     fontFamily: "Manrope, system-ui, sans-serif",
                   }}
-                >
+                >  
+               
                   {label}
                 </span>
                 <span
+                className="color-value"
                   style={{
                     fontSize: "0.85rem",
                     fontWeight: 500,
@@ -583,12 +618,12 @@ export default function App() {
                   fontWeight: 600,
                   color:
                     copied === label
-                      ? "var(--color-accent)"
+                      ? "#16a34a"
                       : "var(--color-muted)",
                   fontFamily: "Manrope, system-ui, sans-serif",
                 }}
               >
-                {copied === label ? "Copied!" : "Copy"}
+                {copied === label ? "✓ Copied" : "📋"}
               </span>
             </button>
           ))}
@@ -643,6 +678,7 @@ export default function App() {
                   color={c}
                   active={c === hex}
                   onClick={() => handleSwatchClick(c)}
+                   onRemove={() => removeRecentColor(c)}
                 />
               ))}
             </div>

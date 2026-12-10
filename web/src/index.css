@@ -47,3 +47,8 @@ html, body, #root {
 }
 
 h1, h2, h3 { font-family: "Fraunces", Georgia, serif; }
+.color-value{
+  -webkit-user-select:text;
+  user-select:text !important;
+  cursor:text;
+}
