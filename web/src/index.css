@@ -47,6 +47,11 @@ html, body, #root {
 }
 
 h1, h2, h3 { font-family: "Fraunces", Georgia, serif; }
+.color-value{
+  -webkit-user-select:text;
+  user-select:text !important;
+  cursor:text;
+}
 
 /* iOS zooms the page when a focused field's text is under 16px, and the bars move
    off screen. Touch screens only; larger fields keep their size. */
