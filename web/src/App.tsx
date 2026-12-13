@@ -486,7 +486,7 @@ export default function App() {
             style={{
               flex: 1,
               padding: "0.5rem 0.75rem",
-              fontSize: "0.95rem",
+              fontSize: "max(16px, 1rem)",
               fontFamily: "Manrope, system-ui, sans-serif",
               fontWeight: 600,
               background: "var(--color-panel)",
