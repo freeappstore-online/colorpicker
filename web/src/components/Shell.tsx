@@ -1,64 +1,109 @@
 import type { ReactNode } from "react";
 
-interface ShellProps {
-  children: ReactNode;
+
+export interface ColorSearchResult {
+  name: string;
+  hex: string;
 }
 
-export function Shell({ children }: ShellProps) {
+interface ShellProps {
+  children: ReactNode;
+   searchQuery?: string;
+  searchResults?: ColorSearchResult[];
+  onSearchChange?: (value: string) => void;
+  onSelectColor?: (hex: string) => void;
+}
+
+export function Shell({ 
+  children,
+    searchQuery = "",
+  searchResults = [],
+  onSearchChange,
+  onSelectColor,
+ }: ShellProps){
+
   return (
-    <>
-      {/* Desktop: sidebar + main */}
-      <div className="hidden md:flex h-screen">
+    
+       /*Desktop: sidebar + main */
+      <div className="app-shell">
         <aside
-          className="flex flex-col border-r h-full shrink-0"
-          style={{
-            width: "17rem",
-            borderColor: "var(--line)",
-            background: "var(--panel)",
-          }}
-        >
-          <div className="p-6 font-bold text-lg" style={{ fontFamily: "Fraunces, serif" }}>
-            colorpicker
+          className="app-sidebar">
+          <div className="sidebar-logo">
+           <span className="logo-icon">🎨</span>
+           <span>colorpicker</span>
           </div>
-          <nav className="flex-1 px-4">
+          <div className="sidebar-nav">
             {/* Add nav items here */}
-          </nav>
-          <div className="p-4 text-xs" style={{ color: "var(--muted)" }}>
+            <div className="sidebar-active">
+            <span>🎨</span>
+            <span>Color Picker</span>
+            </div>
+          </div>
+
+
+             <div className="sidebar-search">
+          <label htmlFor="color-search">SEARCH COLORS</label>
+
+          <div className="search-input-wrap">
+            <span>⌕</span>
+            <input
+              id="color-search"
+              type="search"
+              placeholder="Search color names..."
+              value={searchQuery}
+              onChange={(e) => onSearchChange?.(e.target.value)}
+            />
+          </div>
+
+          {searchQuery.trim() && (
+            <div className="search-results">
+              {searchResults.length > 0 ? (
+                searchResults.map((color) => (
+                  <button
+                    key={color.hex}
+                    className="search-result"
+                    onClick={() => onSelectColor?.(color.hex)}
+                  >
+                    <span
+                      className="search-color-dot"
+                      style={{ background: color.hex }}
+                    />
+                    <span className="search-color-name">
+                      {color.name}
+                      <small>{color.hex}</small>
+                    </span>
+                    <span>›</span>
+                  </button>
+                ))
+              ) : (
+                <p className="search-empty">No colors found</p>
+              )}
+            </div>
+          )}
+        </div>
+
+          <div className="sidebar-footer">
+          <div className="store-card">
+          <span className="store-rocket">🚀</span>
+          <div>
+          <small>Part of</small>
+          <strong>FreeAppStore</strong>
+          <p>— free forever</p>
+          </div>
             <a
               href="https://freeappstore.online"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:underline"
-              style={{ color: "var(--muted)" }}
+             aria-label="Visit FreeAppStore"
             >
-              Part of FreeAppStore — free forever
+              
             </a>
           </div>
+          </div>
         </aside>
-        <main className="flex-1 overflow-auto p-8">{children}</main>
+        <main className="app-main">{children}</main>
       </div>
 
-      {/* Mobile: header + main + dock */}
-      <div className="flex flex-col h-screen md:hidden">
-        <header
-          className="flex items-center px-4 h-14 border-b shrink-0"
-          style={{ borderColor: "var(--line)", background: "var(--panel)" }}
-        >
-          <span className="font-bold" style={{ fontFamily: "Fraunces, serif" }}>
-            colorpicker
-          </span>
-        </header>
-        <main className="flex-1 overflow-auto p-4">{children}</main>
-        <nav
-          className="flex items-center justify-around h-16 border-t shrink-0"
-          style={{
-            borderColor: "var(--line)",
-            background: "var(--dock)",
-          }}
-        >
-          {/* Add dock items here */}
-        </nav>
-      </div>
-    </>
+    
   );
 }
